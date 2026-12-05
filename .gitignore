@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environment
+.venv/
+venv/
+ENV/
+
+# Testing & Cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Model & Adapter Checkpoints
+*.npz
+*.safetensors
+adapter_*/
+lora_adapters.npz
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Server (nested private repository)
+# blinx_server/
+storage/
+benchmarks/report
+experiments/
+github/

@@ -1,0 +1,25 @@
+# Core blinx & blinx_server runtime dependencies.
+# Install a backend-appropriate JAX package separately (e.g. `jax[cuda12]`, `jax[tpu]`, or `jax[oneapi]`).
+zeromodels
+keras
+flax
+optax
+orbax-checkpoint
+numpy
+torch
+safetensors
+huggingface-hub
+sentencepiece
+tokenizers
+pillow
+fastapi
+uvicorn
+pydantic
+async-batcher
+asyncpg
+fastmcp
+httpx
+google-cloud-storage
+google-auth
+pytest
+pytest-asyncio

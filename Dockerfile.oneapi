@@ -1,0 +1,47 @@
+FROM intel/compute-runtime:latest
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    KERAS_BACKEND=jax \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    VIRTUAL_ENV=/opt/venv \
+    PATH="/opt/venv/bin:/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        git \
+        libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install uv standalone and provision an isolated Python 3.12 venv
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh \
+    && uv venv /opt/venv --python 3.12
+
+# Install CPU-only torch (used by zeromodels weight conversion), JAX oneAPI, and shared blinx deps
+COPY requirements.txt /tmp/requirements.txt
+RUN uv pip install --python /opt/venv/bin/python \
+        --index-url https://download.pytorch.org/whl/cpu \
+        torch \
+    && uv pip install --python /opt/venv/bin/python \
+        "jax[oneapi]" \
+        -r /tmp/requirements.txt
+
+WORKDIR /app
+COPY . /app
+
+EXPOSE 8455
+
+ENTRYPOINT ["/opt/venv/bin/python", "-m", "blinx_server.server"]
+CMD [ \
+    "--model", "google/gemma-4-E2B-it", \
+    "--task", "text-sft", \
+    "--worker-pool", "text", \
+    "--host", "0.0.0.0", \
+    "--port", "8455", \
+    "--load-weights", \
+    "--load-dtype", "bfloat16", \
+    "--max-input-len", "1024", \
+    "--max-lora-rank", "32", \
+    "--max-loaded-adapters", "16" \
+]
